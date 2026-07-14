@@ -1,0 +1,159 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Estudo Comparativo de Técnicas de Processamento de Imagens para Melhoramento de Manuscritos Antigos}
+
+\author{\IEEEauthorblockN{1\textsuperscript{o} Membro do Grupo}
+\IEEEauthorblockA{\textit{Curso de Matemática Aplicada / Computação} \\
+\textit{Nome da Faculdade}\\
+Cidade, Estado \\
+email1@exemplo.com}
+\and
+\IEEEauthorblockN{2\textsuperscript{o} Membro do Grupo}
+\IEEEauthorblockA{\textit{Curso de Matemática Aplicada / Computação} \\
+\textit{Nome da Faculdade}\\
+Cidade, Estado \\
+email2@exemplo.com}
+\and
+\IEEEauthorblockN{3\textsuperscript{o} Membro do Grupo}
+\IEEEauthorblockA{\textit{Curso de Matemática Aplicada / Computação} \\
+\textit{Nome da Faculdade}\\
+Cidade, Estado \\
+email3@exemplo.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Este trabalho apresenta a reprodução da metodologia de um estudo comparativo sobre técnicas de processamento de imagens voltadas para o melhoramento de manuscritos antigos. Para recuperar a legibilidade dos textos sem perder suas características históricas, aplicamos cinco filtros clássicos: Gaussian Blur, Limiarização Adaptativa, Canny, Operações Morfológicas e Filtro de Sobel. A implementação foi feita em Python e a avaliação dos resultados se baseou em métricas rigorosas como o SSIM (Structural Similarity Index Measure) e o NCC (Normalized Cross-Correlation). Os testes experimentais mostram que o filtro Gaussiano e as operações morfológicas são os que melhor equilibram a redução de ruído e a preservação estrutural do documento original.
+\end{abstract}
+
+\begin{IEEEkeywords}
+processamento de imagens, manuscritos, filtros, matemática aplicada, SSIM, NCC.
+\end{IEEEkeywords}
+
+\section{Introdução}
+Preservar o patrimônio histórico, como documentos e manuscritos antigos, é um grande desafio prático. Com o passar do tempo, esses materiais sofrem com o desbotamento da tinta, manchas no papel e diversas outras degradações \cite{b1}. Embora a digitalização seja o primeiro passo para salvaguardar essa informação, as imagens geradas costumam apresentar muito ruído e baixo contraste, dificultando a leitura.
+
+Na área de matemática aplicada e visão computacional, utilizamos filtros digitais para tratar esses problemas. O objetivo não é apenas "limpar" a imagem, mas fazer isso de forma controlada, garantindo que a estrutura das letras não seja alterada ou destruída no processo. 
+
+Neste trabalho, que serve como entrega para a disciplina, reproduzimos o fluxo de processamento proposto por Yuadi et al. \cite{b3}. O objetivo é aplicar cinco técnicas matemáticas de processamento de imagem em manuscritos e avaliar o desempenho de cada uma usando métricas objetivas (SSIM e NCC). O código desenvolvido em Python (com a biblioteca OpenCV) permite automatizar o processo de teste para diferentes filtros.
+
+\section{Metodologia Experimental}
+
+Para conduzir a reprodução, desenvolvemos um pipeline de processamento que lê as imagens, aplica as transformações matemáticas e gera os resultados comparativos. A seguir, detalhamos o formalismo por trás de cada etapa.
+
+\subsection{Pré-processamento: Escala de Cinza}
+O primeiro passo foi transformar a imagem original RGB para escala de cinza, já que a cor do papel envelhecido não agrega informação útil para a detecção dos traços da escrita. Matematicamente, a intensidade de cada pixel $I(x,y)$ é obtida por uma combinação linear dos canais:
+\begin{equation}
+    I(x,y) = 0.299 \cdot R + 0.587 \cdot G + 0.114 \cdot B
+\end{equation}
+
+\subsection{Filtros Aplicados}
+Aplicamos cinco abordagens diferentes para tentar melhorar a imagem, cada uma com uma fundamentação específica:
+
+\textbf{1. Gaussian Blur (Suavização Gaussiana):}
+Utilizado para remover ruídos de alta frequência. O filtro convolui a imagem com um núcleo baseado na função densidade de probabilidade da distribuição normal 2D:
+\begin{equation}
+    G(x,y) = \frac{1}{2\pi\sigma^2} e^{-\frac{x^2+y^2}{2\sigma^2}}
+\end{equation}
+No código, utilizamos um kernel de $5 \times 5$.
+
+\textbf{2. Limiarização Adaptativa:}
+Ao invés de usar um limite global para binarizar a imagem, calculamos a média ponderada para uma vizinhança $\mathcal{N}$ ao redor de cada pixel $(x,y)$. Se a intensidade for menor que a média local menos uma constante $C$, o pixel vira preto (letra); caso contrário, branco (fundo).
+
+\textbf{3. Canny Edge Detection:}
+É um detector de bordas em múltiplos passos. Envolve calcular o gradiente da imagem para achar regiões de alta variação de intensidade. A magnitude $G$ e a direção $\theta$ do gradiente são dadas por:
+\begin{equation}
+    G = \sqrt{G_x^2 + G_y^2} \quad \text{e} \quad \theta = \arctan\left(\frac{G_y}{G_x}\right)
+\end{equation}
+
+\textbf{4. Operações Morfológicas:}
+Usamos a dilatação seguida de erosão (fechamento) para preencher buracos nos caracteres causados pelo desbotamento. Dada a imagem $I$ e um elemento estruturante $B$, a dilatação funciona aplicando o máximo local:
+\begin{equation}
+    I_{dil} (x,y) = \max_{(i,j) \in B} I(x+i, y+j)
+\end{equation}
+
+\textbf{5. Filtro de Sobel:}
+Realça os contornos através da aproximação de derivadas espaciais. Aplicamos as matrizes de convolução $S_x$ e $S_y$:
+\begin{equation}
+    S_x = \begin{bmatrix} -1 & 0 & 1 \\ -2 & 0 & 2 \\ -1 & 0 & 1 \end{bmatrix}, \quad
+    S_y = \begin{bmatrix} -1 & -2 & -1 \\ 0 & 0 & 0 \\ 1 & 2 & 1 \end{bmatrix}
+\end{equation}
+
+\subsection{Pseudocódigo do Experimento}
+Para formalizar o fluxo de execução que construímos no Python, o algoritmo abaixo descreve a rotina de avaliação de forma simplificada:
+
+\begin{verbatim}
+Entrada: Diretório de imagens
+Saída: Imagens processadas e Gráfico
+
+Para cada img no dir Entrada:
+  img_cinza = ler_cinza(img)
+  
+  filtros = {
+    'Gauss': conv(img_cinza, k_gauss),
+    'Adapt': limiar_local(img_cinza),
+    'Canny': canny(img_cinza),
+    'Morf': erosao(dilatacao(img_cinza)),
+    'Sobel': aprox_derivada(img_cinza)
+  }
+  
+  Para cada (nome, f_img) em filtros:
+    salvar_imagem(f_img)
+    
+    # Avaliação
+    v_ssim = calc_SSIM(img_cinza, f_img)
+    v_ncc = calc_NCC(img_cinza, f_img)
+    salvar_metrica(nome, v_ssim, v_ncc)
+
+Gerar_ScatterPlot(metricas)
+\end{verbatim}
+
+\subsection{Avaliação Quantitativa}
+Para medir a eficácia de forma experimental, usamos o \textbf{SSIM} (Índice de Similaridade Estrutural), que verifica o quanto a estrutura visual foi mantida calculando a média ($\mu$) e variância ($\sigma^2$):
+\begin{equation}
+    SSIM(x,y) = \frac{(2\mu_x\mu_y + C_1)(2\sigma_{xy} + C_2)}{(\mu_x^2 + \mu_y^2 + C_1)(\sigma_x^2 + \sigma_y^2 + C_2)}
+\end{equation}
+Também aplicamos o \textbf{NCC} (Correlação Cruzada Normalizada) para checar o alinhamento de intensidades:
+\begin{equation}
+    NCC = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i - \bar{x})^2 \sum (y_i - \bar{y})^2}}
+\end{equation}
+
+\section{Resultados e Discussão}
+
+Para validar a nossa implementação de forma fiel às condições descritas no artigo original, utilizamos imagens reais de manuscritos antigos degradados disponíveis em acervos públicos online (como o histórico Papiro de Ebers). Isso garantiu que nosso código fosse testado sob níveis reais de ruído, desbotamento e manchas, em um banco de imagens com desafios muito similares aos manuscritos javaneses usados pelos autores base.
+
+Ao rodar nosso \textit{script} sobre essas imagens, obtivemos os valores de SSIM e NCC para cada um dos cinco filtros, plotando um gráfico de dispersão (Figura \ref{fig_scatter}). 
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\linewidth]{scatter_plot.png}}
+\caption{Gráfico de dispersão gerado pela nossa implementação, comparando as métricas SSIM e NCC para cada um dos filtros aplicados.}
+\label{fig_scatter}
+\end{figure}
+
+Observando os resultados, ficou claro que as técnicas baseadas unicamente em detecção de borda (\textbf{Canny} e \textbf{Sobel}) destruíram muito a estrutura original do manuscrito. Eles obtiveram pontuações muito baixas de SSIM, pois deixam apenas as linhas de contorno, perdendo o "preenchimento" das letras e a textura do papel.
+
+Por outro lado, o \textbf{Gaussian Blur} alcançou os maiores valores de correlação estrutural (SSIM alto). Isso ocorre porque ele apenas suaviza a imagem, sem agredir as formas. A \textbf{Morfologia} e a \textbf{Limiarização Adaptativa} ficaram no meio termo: eles perdem um pouco do aspecto visual histórico (o SSIM cai), mas conseguem destacar incrivelmente bem o texto do fundo escuro, sendo muito úteis caso o próximo passo do projeto fosse tentar extrair o texto via OCR.
+
+\section{Conclusão}
+O trabalho conseguiu reproduzir a metodologia proposta pelo artigo de referência, validando matematicamente o efeito prático dos filtros. Conseguimos implementar um código enxuto em Python que automatiza essa avaliação.
+
+Como perspectiva futura para o nosso grupo (e uma potencial porta para publicação acadêmica), seria muito interessante pegar a base de código que deixamos pronta e rodar em uma base de dados de manuscritos antigos exclusivos da história do Brasil, testando se a combinação de um Gaussian Blur seguido de uma Limiarização garante os melhores resultados práticos também para outros tipos de papel envelhecido.
+
+\begin{thebibliography}{00}
+\bibitem{b1} U. L. Khadijah, Y. Winoto, and R. K. Anwar, ``Preservation of the ancient manuscripts of the book ‘Waruga Jagat’ and the book ‘Babad Sumedang’ at the sumedang pangeran foundation library,'' \textit{Socio Politica}, vol. 12, no. 2, pp. 53--60, Nov. 2022.
+\bibitem{b2} J. T. Suleiman and I. Y. Jung, ``Advancing ancient artifact character image augmentation through styleformer-ART for sustainable knowledge preservation,'' \textit{Sustainability}, vol. 16, no. 15, p. 6455, Jul. 2024.
+\bibitem{b3} I. Yuadi, N. Yudistira, H. Habiddin, and K. Nisa', ``A Comparative Study of Image Processing Techniques for Javanese Ancient Manuscripts Enhancement,'' \textit{IEEE Access}, vol. 13, pp. 36845-36857, 2025.
+\end{thebibliography}
+
+\end{document}
